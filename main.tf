@@ -2,24 +2,6 @@ resource "aws_instance" "instances" {
   for_each = var.instances
 
   ami                                  = each.value.ami
-  placement_group_id                   = each.value.placement_group_id
-  placement_partition_number           = each.value.placement_partition_number
-  private_ip                           = each.value.private_ip
-  region                               = each.value.region
-  secondary_private_ips                = each.value.secondary_private_ips
-  security_groups                      = each.value.security_groups
-  placement_group                      = each.value.placement_group
-  source_dest_check                    = each.value.source_dest_check
-  tags                                 = each.value.tags
-  tags_all                             = each.value.tags_all
-  tenancy                              = each.value.tenancy
-  user_data                            = each.value.user_data
-  user_data_base64                     = each.value.user_data_base64
-  user_data_replace_on_change          = each.value.user_data_replace_on_change
-  subnet_id                            = each.value.subnet_id
-  monitoring                           = each.value.monitoring
-  key_name                             = each.value.key_name
-  ipv6_addresses                       = each.value.ipv6_addresses
   associate_public_ip_address          = each.value.associate_public_ip_address
   availability_zone                    = each.value.availability_zone
   disable_api_stop                     = each.value.disable_api_stop
@@ -35,6 +17,24 @@ resource "aws_instance" "instances" {
   instance_initiated_shutdown_behavior = each.value.instance_initiated_shutdown_behavior
   instance_type                        = each.value.instance_type
   ipv6_address_count                   = each.value.ipv6_address_count
+  ipv6_addresses                       = each.value.ipv6_addresses
+  key_name                             = each.value.key_name
+  monitoring                           = each.value.monitoring
+  placement_group                      = each.value.placement_group
+  placement_group_id                   = each.value.placement_group_id
+  placement_partition_number           = each.value.placement_partition_number
+  private_ip                           = each.value.private_ip
+  region                               = each.value.region
+  secondary_private_ips                = each.value.secondary_private_ips
+  security_groups                      = each.value.security_groups
+  source_dest_check                    = each.value.source_dest_check
+  subnet_id                            = each.value.subnet_id
+  tags                                 = each.value.tags
+  tags_all                             = each.value.tags_all
+  tenancy                              = each.value.tenancy
+  user_data                            = each.value.user_data
+  user_data_base64                     = each.value.user_data_base64
+  user_data_replace_on_change          = each.value.user_data_replace_on_change
   volume_tags                          = each.value.volume_tags
   vpc_security_group_ids               = each.value.vpc_security_group_ids
 
@@ -195,6 +195,16 @@ resource "aws_instance" "instances" {
       network_card_index       = secondary_network_interface.value.network_card_index
       private_ip_address_count = secondary_network_interface.value.private_ip_address_count
       secondary_subnet_id      = secondary_network_interface.value.secondary_subnet_id
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
     }
   }
 }

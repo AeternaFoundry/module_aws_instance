@@ -115,28 +115,15 @@ Optional:
         - network_card_index (required)
         - private_ip_address_count (optional)
         - secondary_subnet_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
     ami                                  = optional(string)
-    placement_group_id                   = optional(string)
-    placement_partition_number           = optional(number)
-    private_ip                           = optional(string)
-    region                               = optional(string)
-    secondary_private_ips                = optional(set(string))
-    security_groups                      = optional(set(string))
-    placement_group                      = optional(string)
-    source_dest_check                    = optional(bool)
-    tags                                 = optional(map(string))
-    tags_all                             = optional(map(string))
-    tenancy                              = optional(string)
-    user_data                            = optional(string)
-    user_data_base64                     = optional(string)
-    user_data_replace_on_change          = optional(bool)
-    subnet_id                            = optional(string)
-    monitoring                           = optional(bool)
-    key_name                             = optional(string)
-    ipv6_addresses                       = optional(list(string))
     associate_public_ip_address          = optional(bool)
     availability_zone                    = optional(string)
     disable_api_stop                     = optional(bool)
@@ -152,6 +139,24 @@ EOT
     instance_initiated_shutdown_behavior = optional(string)
     instance_type                        = optional(string)
     ipv6_address_count                   = optional(number)
+    ipv6_addresses                       = optional(list(string))
+    key_name                             = optional(string)
+    monitoring                           = optional(bool)
+    placement_group                      = optional(string)
+    placement_group_id                   = optional(string)
+    placement_partition_number           = optional(number)
+    private_ip                           = optional(string)
+    region                               = optional(string)
+    secondary_private_ips                = optional(set(string))
+    security_groups                      = optional(set(string))
+    source_dest_check                    = optional(bool)
+    subnet_id                            = optional(string)
+    tags                                 = optional(map(string))
+    tags_all                             = optional(map(string))
+    tenancy                              = optional(string)
+    user_data                            = optional(string)
+    user_data_base64                     = optional(string)
+    user_data_replace_on_change          = optional(bool)
     volume_tags                          = optional(map(string))
     vpc_security_group_ids               = optional(set(string))
     capacity_reservation_specification = optional(object({
@@ -248,7 +253,21 @@ EOT
       private_ip_address_count = optional(number)
       secondary_subnet_id      = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.instances : (
+        v.credit_specification == null || (v.credit_specification.cpu_credits == null || (contains(["standard", "unlimited"], v.credit_specification.cpu_credits)))
+      )
+    ])
+    error_message = "must be one of: \"standard\", \"unlimited\""
+  }
   validation {
     condition = alltrue([
       for k, v in var.instances : (
@@ -263,8 +282,8 @@ EOT
         v.secondary_network_interface == null || alltrue([for item in v.secondary_network_interface : (item.interface_type == null || (contains(["secondary"], item.interface_type)))])
       )
     ])
-    error_message = "must be one of: secondary"
+    error_message = "must be one of: \"secondary\""
   }
-  # Note: 32 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 31 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
